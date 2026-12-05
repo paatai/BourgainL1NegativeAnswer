@@ -3,7 +3,7 @@ import BourgainL1.Sampling
 import BourgainL1.RealAux
 
 /-!
-# Theorem 1.1 from the packing lemma alone
+# Theorem 1.1 without the rounding lemma
 
 The deduction of Section 2 needs much less than Theorem 1.2: it suffices to have, for every large
 `N`, a set `S ⊂ {0,…,N-1}` with `∫|P_S| ≥ a√N` and `||S| - ρN| ≤ bN`, where
@@ -12,8 +12,8 @@ The deduction of Section 2 needs much less than Theorem 1.2: it suffices to have
 Such sets are obtained from the vectors `X_N` of Proposition 6.1 by *nearest* rounding
 `S = {k : ρ + X_k > 1/2}` (as in the two-page proof `paper/bourgain_negative_answer_two_page_proof.pdf`,
 Claim 2): only the `L²` norm of the rounding error matters for `L¹` norms, and
-`∑_k (1_S(k) - u_k)² ≤ 2 ∑_k u_k(1-u_k)` is small. Hence Theorem 1.1 holds assuming only
-Lemma 3.2 (`AMM.PackingLemma`); Lemma 3.1 (rounding) is not needed for it.
+`∑_k (1_S(k) - u_k)² ≤ 2 ∑_k u_k(1-u_k)` is small. This route to Theorem 1.1 uses Lemma 3.2
+(packing, through Proposition 6.1) but not Lemma 3.1 (rounding).
 -/
 
 open Complex Real MeasureTheory intervalIntegral Finset Filter Topology
@@ -402,8 +402,9 @@ lemma nearest_rounding_bounds {N : ℕ} (hN1 : 1 ≤ N) {ρ δ σ2 M K : ℝ} (x
         _ ≤ _ := norm_sub_le _ _
     unfold gPack
     nlinarith [hQu2, hL2, htri]
-/-- **Theorem 1.1 assuming only Lemma 3.2**: for every `ε ∈ (0,1]`, eventually `β_n > 1 - ε`. -/
-theorem eventually_beta_gt_of_packing (hP : AMM.PackingLemma) {ε : ℝ} (hε0 : 0 < ε)
+/-- **Theorem 1.1 via nearest rounding** (no use of Lemma 3.1): for every `ε ∈ (0,1]`,
+eventually `β_n > 1 - ε`. -/
+theorem eventually_beta_gt_of_packing {ε : ℝ} (hε0 : 0 < ε)
     (hε1 : ε ≤ 1) : ∀ᶠ n : ℕ in atTop, 1 - ε < beta n := by
   obtain ⟨ρ, hρdef⟩ : ∃ ρ : ℝ, ρ = ε / 2 := ⟨_, rfl⟩
   have hρ0 : 0 < ρ := by rw [hρdef]; positivity
@@ -420,7 +421,7 @@ theorem eventually_beta_gt_of_packing (hP : AMM.PackingLemma) {ε : ℝ} (hε0 :
     nlinarith
   obtain ⟨δ, hδ0, hδ1, hnum, hδgap⟩ := exists_delta_pack hρ0 hρ1 hgap
   obtain ⟨ι, hι, ⟨F⟩⟩ := exists_auxPoly hρ0 hρ1 hδ0 hδ1
-  obtain ⟨X, hXrange, hXmax, hXen⟩ := sampling hP hρ0 hρ1 hδ0 hδ1 F
+  obtain ⟨X, hXrange, hXmax, hXen⟩ := sampling hρ0 hρ1 hδ0 hδ1 F
   have hσ2pos : 0 < ρ * (1 - ρ) := mul_pos hρ0 (by linarith)
   refine eventually_beta_gt_of_sets hρ0 hρ1 (b := hPack (ρ * (1 - ρ)) δ)
     (by unfold hPack; positivity) hε0.le hε1 hδgap ?_
@@ -455,13 +456,13 @@ theorem eventually_beta_gt_of_packing (hP : AMM.PackingLemma) {ε : ℝ} (hε0 :
   exact ⟨_, Finset.filter_subset _ _, nearest_rounding_bounds hN1 (X N) hρ0 hρ1 rfl hδ0 hδ1
     (hXrange N) F.M_lower F.M_upper rfl hnum hmax hen hD1 hD2 hρδ⟩
 
-/-- **Theorem 1.1 assuming only Lemma 3.2 (packing)**: `lim β_n = 1`. -/
-theorem beta_tendsto_one_of_packing (hP : AMM.PackingLemma) : Tendsto beta atTop (𝓝 1) := by
+/-- **Theorem 1.1 via nearest rounding** (no use of Lemma 3.1): `lim β_n = 1`. -/
+theorem beta_tendsto_one_of_packing : Tendsto beta atTop (𝓝 1) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hε' : 0 < min ε 1 / 2 := by positivity
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1
-    (eventually_beta_gt_of_packing hP hε' (by linarith [min_le_right ε 1]))
+    (eventually_beta_gt_of_packing hε' (by linarith [min_le_right ε 1]))
   refine ⟨n₀, fun n hn => ?_⟩
   have h1 := hn₀ n hn
   have h2 := beta_le_one n

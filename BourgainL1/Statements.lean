@@ -8,8 +8,8 @@ import BourgainL1.Basic
 * `BiasedFlatness`: the statement of Theorem 1.2 (`thm:biased`) of the paper;
 * `AMM.RoundingLemma`, `AMM.PackingLemma`: Lemmas 3.1 and 3.2 of the paper, which the paper
   quotes (without proof) from the AMM manuscript *Asymptotically minimal maxima of real
-  Littlewood polynomials* (Lemmas 2.2 and 3.1 there). They are **not** assumed as axioms
-  anywhere: the theorems that need them take them as explicit hypotheses.
+  Littlewood polynomials* (Lemmas 2.2 and 3.1 there). They are proved in
+  `BourgainL1/AMMLemmas.lean` (`AMM.roundingLemma_holds`, `AMM.packingLemma_holds`).
 -/
 
 open Complex Real MeasureTheory intervalIntegral Finset Filter Topology

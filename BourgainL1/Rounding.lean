@@ -86,11 +86,11 @@ lemma final_aux {C K L σ M gap ε₁ sN R1 R2 : ℝ} (hK0 : 0 ≤ K) (hsN : 0 �
   rw [hε₁] at hC2 h2
   nlinarith
 
-/-- **Theorem 1.2**, assuming Lemmas 3.1 and 3.2 (quoted from AMM). -/
-theorem biasedFlatness_of_AMM (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) :
-    BiasedFlatness := by
+/-- **Theorem 1.2** (biased flatness). Uses Lemma 3.1 (`AMM.roundingLemma_holds`) and, through
+Proposition 6.1, Lemma 3.2 (`AMM.packingLemma_holds`). -/
+theorem biasedFlatness_holds : BiasedFlatness := by
   intro ρ hρ0 hρ1 η hη
-  obtain ⟨C₀, hC₀⟩ := hR
+  obtain ⟨C₀, hC₀⟩ := AMM.roundingLemma_holds
   obtain ⟨C, hCdef⟩ : ∃ C, C = max C₀ 0 := ⟨_, rfl⟩
   have hC0 : 0 ≤ C := hCdef ▸ le_max_right _ _
   -- the rounding lemma with the nonnegative constant `C`
@@ -105,7 +105,7 @@ theorem biasedFlatness_of_AMM (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) :
   -- choice of `δ`
   obtain ⟨δ, hδ0, hδ1, hΦ⟩ := exists_delta C ρ η hρ0 hρ1 hη
   obtain ⟨ι, hι, ⟨F⟩⟩ := exists_auxPoly hρ0 hρ1 hδ0 hδ1
-  obtain ⟨X, hXrange, hXmax, hXen⟩ := sampling hP hρ0 hρ1 hδ0 hδ1 F
+  obtain ⟨X, hXrange, hXmax, hXen⟩ := sampling hρ0 hρ1 hδ0 hδ1 F
   obtain ⟨σ2, hσ2⟩ : ∃ x : ℝ, x = ρ * (1 - ρ) := ⟨_, rfl⟩
   have hσ2pos : 0 < σ2 := hσ2 ▸ mul_pos hρ0 (by linarith)
   obtain ⟨σ, hσ⟩ : ∃ x : ℝ, x = Real.sqrt σ2 := ⟨_, rfl⟩

@@ -592,12 +592,12 @@ end SampData
 
 /-! ### Construction of the data -/
 
-theorem samp_exists_data (hP : AMM.PackingLemma) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+theorem samp_exists_data (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (F : AuxPoly ρ δ ι) : Nonempty (SampData F) := by
   have hsum : ∑ a ∈ F.A, |dotZ a F.v| < 1 := by
     refine lt_of_le_of_lt F.lam_sum ?_
     rw [div_lt_one (by linarith)]; linarith
-  obtain ⟨H, hH, θ, hθ⟩ := packing_symm hP F.zero_notMem F.neg_mem F.parallel F.two_directions
+  obtain ⟨H, hH, θ, hθ⟩ := packing_symm F.zero_notMem F.neg_mem F.parallel F.two_directions
     F.lam_ne hsum
   have hHpos : (0 : ℝ) < H := by exact_mod_cast hH
   have hr : 0 < (1 - δ) / (2 * H) := div_pos (by linarith) (by positivity)
@@ -627,14 +627,14 @@ end SamplingAux
 
 /-- **Proposition 6.1.** There are vectors `X_N ∈ [-ρ, 1-ρ]^N` with
 `limsup_N ‖Q_{X_N}‖_∞ / √N ≤ K_δ √M` and `lim_N N⁻¹ ∑_k X_{N,k}² ≥ (1-7δ) M`. -/
-theorem sampling (hP : AMM.PackingLemma) {ρ δ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hδ0 : 0 < δ)
+theorem sampling {ρ δ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hδ0 : 0 < δ)
     (hδ1 : δ < 1 / 20) {ι : Type} [Fintype ι] (F : AuxPoly ρ δ ι) :
     ∃ X : ℕ → ℕ → ℝ, (∀ N k, -ρ ≤ X N k ∧ X N k ≤ 1 - ρ) ∧
       (∀ ε > 0, ∀ᶠ N : ℕ in atTop, ∀ t : ℝ,
         ‖∑ k ∈ Finset.range N, (X N k : ℂ) * e (k * t)‖ ≤ (Kδ δ * Real.sqrt F.M + ε) * Real.sqrt N) ∧
       (∀ ε > 0, ∀ᶠ N : ℕ in atTop,
         (1 - 7 * δ) * F.M - ε ≤ (∑ k ∈ Finset.range N, X N k ^ 2) / N) := by
-  obtain ⟨D⟩ := samp_exists_data hP hδ0 (by linarith) F
+  obtain ⟨D⟩ := samp_exists_data hδ0 (by linarith) F
   have hM : 0 ≤ F.M := le_trans (by
     have : 0 < 1 - δ := by linarith
     have : 0 < ρ * (1 - ρ) := mul_pos hρ0 (by linarith)

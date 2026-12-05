@@ -1,9 +1,9 @@
-import BourgainL1.Statements
+import BourgainL1.AMMLemmas
 
 /-!
 # The packing lemma in the form used in Section 6
 
-From `AMM.PackingLemma` (Lemma 3.2, applied to representatives `a_1, …, a_r` of `A/±`) we obtain
+From Lemma 3.2 (`AMM.packingLemma_holds`, applied to representatives `a_1, …, a_r` of `A/±`) we obtain
 points `θ_1, …, θ_H` (given by real lifts) such that the arcs `I(a·θ_h, |λ_a|/H)`, `a ∈ A`,
 `1 ≤ h ≤ H`, are pairwise disjoint, stated concretely in terms of real representatives.
 
@@ -36,7 +36,7 @@ private lemma pk_units_cases (σ : ℤˣ) : (σ : ℤ) = 1 ∨ (σ : ℤ) = -1 :
   rcases Int.units_eq_one_or σ with h | h <;> simp [h]
 
 /-- Lemma 3.2 applied with weights `w = |λ_a|` (where `λ_a = a · v`). -/
-theorem packing_symm (hP : AMM.PackingLemma) {ι : Type} [Fintype ι] {A : Finset (ι → ℤ)}
+theorem packing_symm {ι : Type} [Fintype ι] {A : Finset (ι → ℤ)}
     (hA0 : (0 : ι → ℤ) ∉ A) (hAneg : ∀ a ∈ A, -a ∈ A)
     (hApar : ∀ a ∈ A, ∀ a' ∈ A, AMM.Parallel a a' → a = a' ∨ a = -a')
     (hA2 : ∃ a ∈ A, ∃ a' ∈ A, ¬ AMM.Parallel a a')
@@ -137,7 +137,7 @@ theorem packing_symm (hP : AMM.PackingLemma) {ι : Type} [Fintype ι] {A : Finse
           exact ⟨hAneg b hb.1, by linarith [hb.2]⟩
       rw [h3]; ring
     rw [h1]; linarith
-  obtain ⟨H, hH1, θT, hdisj⟩ := hP m r hm1 hr2 aT haT0 haTpar w hw0 hwsum
+  obtain ⟨H, hH1, θT, hdisj⟩ := AMM.packingLemma_holds m r hm1 hr2 aT haT0 haTpar w hw0 hwsum
   -- real lifts of the points `θ_h`
   have hlift : ∀ (h : Fin H) (j : Fin m), ∃ y : ℝ, (y : UnitAddCircle) = θT h j :=
     fun h j => QuotientAddGroup.mk_surjective (θT h j)
