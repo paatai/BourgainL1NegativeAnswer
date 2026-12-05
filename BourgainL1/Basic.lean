@@ -88,6 +88,35 @@ lemma integral_e_int_mul (k : ℤ) :
     simp only [Complex.ofReal_one, mul_one, Complex.ofReal_zero, mul_zero, Complex.exp_zero, h1,
       sub_self, zero_div]
 
+/-- The pairing `s · y = ∑_i s_i y_i` of `s ∈ ℤ^ι` with `y ∈ ℝ^ι`. -/
+def dotZ {ι : Type*} [Fintype ι] (s : ι → ℤ) (y : ι → ℝ) : ℝ := ∑ i, (s i : ℝ) * y i
+
+section dotZ
+
+variable {ι : Type*} [Fintype ι]
+
+@[simp] lemma dotZ_zero_left (y : ι → ℝ) : dotZ (0 : ι → ℤ) y = 0 := by simp [dotZ]
+
+@[simp] lemma dotZ_zero_right (s : ι → ℤ) : dotZ s (0 : ι → ℝ) = 0 := by simp [dotZ]
+
+lemma dotZ_neg_left (s : ι → ℤ) (y : ι → ℝ) : dotZ (-s) y = -dotZ s y := by
+  simp [dotZ, Finset.sum_neg_distrib]
+
+lemma dotZ_sub_left (s s' : ι → ℤ) (y : ι → ℝ) : dotZ (s - s') y = dotZ s y - dotZ s' y := by
+  simp [dotZ, sub_mul, Finset.sum_sub_distrib]
+
+lemma dotZ_add_left (s s' : ι → ℤ) (y : ι → ℝ) : dotZ (s + s') y = dotZ s y + dotZ s' y := by
+  simp [dotZ, add_mul, Finset.sum_add_distrib]
+
+lemma dotZ_add_right (s : ι → ℤ) (y y' : ι → ℝ) : dotZ s (y + y') = dotZ s y + dotZ s y' := by
+  simp [dotZ, mul_add, Finset.sum_add_distrib]
+
+lemma dotZ_smul_right (s : ι → ℤ) (c : ℝ) (y : ι → ℝ) : dotZ s (c • y) = c * dotZ s y := by
+  simp only [dotZ, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+end dotZ
+
 /-- The exponential sum `P_S(θ) = ∑_{s ∈ S} e(sθ)`. -/
 def expSum (S : Finset ℤ) (θ : ℝ) : ℂ := ∑ s ∈ S, e (s * θ)
 
