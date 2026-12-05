@@ -32,6 +32,25 @@ theorem thm_biased (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) :
           ≤ (1 + η) * Real.sqrt (ρ * (1 - ρ) * N) :=
   biasedFlatness_of_AMM hR hP
 
+/-- The "in particular" clause of Theorem 1.2: the sets satisfy
+`||S| - ρN| ≤ (1+η) √(ρ(1-ρ)N)` (the case `t = 0`). -/
+theorem thm_biased_card (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) :
+    ∀ ρ : ℝ, 0 < ρ → ρ < 1 → ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+      ∃ S : Finset ℕ, S ⊆ Finset.range N ∧
+        (∀ t : ℝ, ‖∑ k ∈ Finset.range N, (((if k ∈ S then 1 else 0 : ℝ) - ρ : ℝ) : ℂ) * e (k * t)‖
+          ≤ (1 + η) * Real.sqrt (ρ * (1 - ρ) * N)) ∧
+        |(S.card : ℝ) - ρ * N| ≤ (1 + η) * Real.sqrt (ρ * (1 - ρ) * N) := by
+  intro ρ hρ0 hρ1 η hη
+  obtain ⟨N₀, hN₀⟩ := thm_biased hR hP ρ hρ0 hρ1 η hη
+  refine ⟨N₀, fun N hN => ?_⟩
+  obtain ⟨S, hS, hbound⟩ := hN₀ N hN
+  refine ⟨S, hS, hbound, ?_⟩
+  have h0 := hbound 0
+  have h1 : balancedSum N S ρ 0 = ((S.card - ρ * N : ℝ) : ℂ) := balancedSum_zero N hS ρ
+  unfold balancedSum at h1
+  rw [h1, Complex.norm_real, Real.norm_eq_abs] at h0
+  exact h0
+
 /-- **Theorem 1.1** (`thm:negative`). `lim_{n→∞} β_n = 1`, where
 `β_n = sup_{|S| = n} ‖|S|^{-1/2} ∑_{s∈S} e(sθ)‖_{L¹(𝕋)}`. In particular there is no `ε > 0` such
 that `‖X_S‖_{L¹(𝕋)} ≤ 1 - ε` for every finite `S ⊂ ℤ` with `|S| ≥ 2`.
