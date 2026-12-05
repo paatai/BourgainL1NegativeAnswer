@@ -1,0 +1,7 @@
+import BourgainL1
+
+/-! Prints the axioms used by the main theorems. Run with `lake env lean scripts/PrintAxioms.lean`. -/
+
+#print axioms BourgainL1.thm_negative
+#print axioms BourgainL1.thm_biased
+#print axioms BourgainL1.beta_tendsto_one_of_biasedFlatness
