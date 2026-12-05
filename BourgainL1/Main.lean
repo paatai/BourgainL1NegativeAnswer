@@ -1,5 +1,6 @@
 import BourgainL1.Deduction
 import BourgainL1.Rounding
+import BourgainL1.NegativeViaPacking
 
 /-!
 # Main theorems
@@ -39,6 +40,16 @@ theorem thm_negative (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) :
     Tendsto beta atTop (𝓝 1) ∧
       ¬ ∃ ε : ℝ, 0 < ε ∧ ∀ S : Finset ℤ, 2 ≤ S.card → normalizedL1Norm S ≤ 1 - ε := by
   have h := beta_tendsto_one_of_biasedFlatness (biasedFlatness_of_AMM hR hP)
+  exact ⟨h, not_exists_uniform_bound_of_tendsto h⟩
+
+/-- **Theorem 1.1 from Lemma 3.2 alone.** The rounding lemma is not needed for Theorem 1.1:
+nearest rounding of the vectors of Proposition 6.1 has a small `L²` error, which is all that
+matters for `L¹` norms (cf. Claim 2 of `paper/bourgain_negative_answer_two_page_proof.pdf`).
+See `BourgainL1/NegativeViaPacking.lean`. -/
+theorem thm_negative_of_packing (hP : AMM.PackingLemma) :
+    Tendsto beta atTop (𝓝 1) ∧
+      ¬ ∃ ε : ℝ, 0 < ε ∧ ∀ S : Finset ℤ, 2 ≤ S.card → normalizedL1Norm S ≤ 1 - ε := by
+  have h := beta_tendsto_one_of_packing hP
   exact ⟨h, not_exists_uniform_bound_of_tendsto h⟩
 
 end BourgainL1

@@ -2,6 +2,7 @@ import BourgainL1.Basic
 import BourgainL1.Statements
 import BourgainL1.Deduction
 import BourgainL1.Bump
+import BourgainL1.RealAux
 import BourgainL1.StationaryIntegral
 import BourgainL1.IBP
 import BourgainL1.StationarySum
@@ -10,4 +11,5 @@ import BourgainL1.AuxPoly
 import BourgainL1.Packing
 import BourgainL1.Sampling
 import BourgainL1.Rounding
+import BourgainL1.NegativeViaPacking
 import BourgainL1.Main
