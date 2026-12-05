@@ -7,8 +7,9 @@ Lean 4 / Mathlib formalization of the main theorems of
 > Sources: `paper/bourgain_negative_answer.tex` (canonical), `paper/bourgain_negative_answer.pdf`,
 > `paper/bourgain_negative_answer_two_page_proof.pdf`.
 
-**Status: complete.** There is no `sorry`, `admit`, `native_decide` or custom `axiom`. See
-`FINAL_REPORT.md` and `STATUS.md`.
+**Status: complete and unconditional.** Theorems 1.1 and 1.2 are proved with no hypotheses,
+including the two lemmas the paper quotes from AMM. There is no `sorry`, `admit`,
+`native_decide` or custom `axiom`. See `FINAL_REPORT.md` and `STATUS.md`.
 
 ## What is formalized
 
@@ -20,8 +21,10 @@ represented by `[0,1]`, so `∫_𝕋 f = ∫_0^1 f`.
 |---|---|---|
 | Theorem 1.1 (`thm:negative`): `lim β_n = 1`; no `ε > 0` with `‖X_S‖₁ ≤ 1 - ε` for all `|S| ≥ 2` | `BourgainL1.thm_negative` | `BourgainL1/Main.lean` |
 | Theorem 1.2 (`thm:biased`): biased flatness | `BourgainL1.thm_biased`, `BourgainL1.thm_biased_card` | `BourgainL1/Main.lean` |
-| Theorem 1.1 assuming only Lemma 3.2 (extra) | `BourgainL1.thm_negative_of_packing` | `BourgainL1/Main.lean`, `BourgainL1/NegativeViaPacking.lean` |
-| §2: Theorem 1.2 ⟹ Theorem 1.1 (no extra hypotheses) | `beta_tendsto_one_of_biasedFlatness` | `BourgainL1/Deduction.lean` |
+| Theorem 1.1 without Lemma 3.1 (extra) | `BourgainL1.thm_negative_of_packing` | `BourgainL1/Main.lean`, `BourgainL1/NegativeViaPacking.lean` |
+| §2: Theorem 1.2 ⟹ Theorem 1.1 | `beta_tendsto_one_of_biasedFlatness` | `BourgainL1/Deduction.lean` |
+| Lemma 3.1 (rounding; quoted from AMM, Lemma 2.2) | `AMM.roundingLemma_holds` | `BourgainL1/AMMLemmas.lean`, `BourgainL1/AMM/` |
+| Lemma 3.2 (packing; quoted from AMM, Lemma 3.1) | `AMM.packingLemma_holds` | `BourgainL1/AMMLemmas.lean`, `BourgainL1/AMM/` |
 | Lemma 3.3 (stationary phase, integral; Appendix A) | `stationary_phase_integral` | `BourgainL1/StationaryIntegral.lean` |
 | Lemma 3.4 (stationary phase, sums; Appendix A) | `stationary_phase_sum` | `BourgainL1/StationarySum.lean` |
 | Integration by parts used in §5 and Appendix A | `norm_integral_mul_e_quadratic_le` | `BourgainL1/IBP.lean` |
@@ -29,33 +32,30 @@ represented by `[0,1]`, so `∫_𝕋 f = ∫_0^1 f`.
 | Proposition 5.1 (auxiliary polynomial) | `exists_auxPoly` | `BourgainL1/AuxPoly.lean` |
 | Lemma 3.2 in the form used in §6 | `packing_symm` | `BourgainL1/Packing.lean` |
 | Proposition 6.1 (sampling) | `sampling` | `BourgainL1/Sampling.lean` |
-| §7 (rounding, proof of Theorem 1.2) | `biasedFlatness_of_AMM` | `BourgainL1/Rounding.lean` |
+| §7 (rounding, proof of Theorem 1.2) | `biasedFlatness_holds` | `BourgainL1/Rounding.lean` |
 
 The statements of the main theorems use only the definitions in `BourgainL1/Basic.lean` and
 `BourgainL1/Statements.lean` (`e`, `expSum`, `normalizedL1Norm`, `beta`, `balancedSum`).
 
-## The two quoted lemmas from AMM (explicit hypotheses, not axioms)
+## The two lemmas quoted from AMM
 
-The paper quotes two lemmas from the AMM manuscript (*Asymptotically minimal maxima of real
-Littlewood polynomials*) without proof:
+The paper quotes two lemmas from the AMM manuscript (OpenAI, *Asymptotically minimal maxima of
+real Littlewood polynomials*, 23 September 2026) without proof. Both are stated verbatim, as
+`Prop`s, in `BourgainL1/Statements.lean` (`AMM.RoundingLemma`, `AMM.PackingLemma`) and proved
+exactly as stated in `BourgainL1/AMMLemmas.lean`:
 
-* **Lemma 3.1 (rounding, AMM Lemma 2.2)**, proved there by partial colouring
-  (Beck, Spencer, Lovett–Meka): `BourgainL1.AMM.RoundingLemma`;
-* **Lemma 3.2 (packing, AMM Lemma 3.1)**, proved there with the Pippenger–Spencer theorem:
-  `BourgainL1.AMM.PackingLemma`.
+* **Lemma 3.1 (rounding, AMM Lemma 2.2)**, with the absolute constant `C = 196608`: entropy
+  partial colouring (Beck–Spencer), dyadic rounding that does not increase the defect mass, and a
+  grid-to-circle bound;
+* **Lemma 3.2 (packing, AMM Lemma 3.1)**: AMM's random finite-field slot hypergraph and an
+  almost-perfect matching obtained by a Rödl-nibble argument.
 
-Both are stated verbatim, as `Prop`s, in `BourgainL1/Statements.lean`. They are **not** axioms.
-The main theorems take them as hypotheses:
+The proofs in `BourgainL1/AMM/` are adapted from the Lean formalization of AMM in
+https://github.com/openai/math and are used under the Apache License, Version 2.0 (see
+`THIRD_PARTY_NOTICES.md` and `LICENSES/Apache-2.0.txt`).
 
-```lean
-theorem thm_biased   (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) : ...
-theorem thm_negative (hR : AMM.RoundingLemma) (hP : AMM.PackingLemma) : ...
-theorem thm_negative_of_packing (hP : AMM.PackingLemma) : ...
-```
-
-As a result, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`.
-Everything else in the paper that the main theorems need is proved: Sections 2, 4, 5, 6, 7 and
-Appendix A, including the stationary-phase Lemmas 3.3 and 3.4.
+`#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for the main
+theorems and for both lemmas.
 
 ## Building
 
