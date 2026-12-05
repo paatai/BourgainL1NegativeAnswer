@@ -145,7 +145,7 @@ lemma nearest_sq_le {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) :
     ((if 1 / 2 < u then 1 else 0) - u) ^ 2 ≤ 2 * (u * (1 - u)) := by
   split_ifs with h
   · nlinarith
-  · push_neg at h; nlinarith
+  · push Not at h; nlinarith
 
 /-- `δ`-dependent constants for the packing route. -/
 def gPack (σ2 δ : ℝ) : ℝ :=

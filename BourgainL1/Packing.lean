@@ -76,7 +76,7 @@ theorem packing_symm (hP : AMM.PackingLemma) {ι : Type} [Fintype ι] {A : Finse
     obtain ⟨a, ha, -⟩ := hA2
     have hne : a ≠ 0 := fun h => hA0 (h ▸ ha)
     obtain ⟨k, hk⟩ : ∃ k, a k ≠ 0 := by
-      by_contra h; push_neg at h; exact hne (funext h)
+      by_contra h; push Not at h; exact hne (funext h)
     rw [hm]; exact Fintype.card_pos_iff.2 ⟨k⟩
   have hr2 : 2 ≤ r := by
     obtain ⟨a, ha, a', ha', hnp⟩ := hA2
@@ -90,7 +90,7 @@ theorem packing_symm (hP : AMM.PackingLemma) {ι : Type} [Fintype ι] {A : Finse
       rcases pk_units_cases σ with h | h <;> rcases pk_units_cases σ' with h' | h' <;>
         simp [h, h']
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     apply hii
     ext; omega
   have haT0 : ∀ i, aT i ≠ 0 := by
@@ -128,7 +128,7 @@ theorem packing_symm (hP : AMM.PackingLemma) {ι : Type} [Fintype ι] {A : Finse
           refine (hmemAp _).2 ⟨hAneg a ha.1, ?_⟩
           rw [dotZ_neg_left]
           have := hv a ha.1
-          push_neg at ha
+          push Not at ha
           rcases ha.2.lt_or_eq with h | h
           · linarith
           · exact absurd h this
